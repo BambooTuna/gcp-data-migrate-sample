@@ -1,11 +1,10 @@
 import dayjs from 'dayjs';
-import { connectDatabases, disconnectDatabases, getOldDbConfig } from './common/database.js';
+import { connectDatabases, disconnectDatabases } from './common/database.js';
 import { migrateUsers } from './migrations/user.js';
 import { MigrationType } from './types/index.js';
 
 async function runMigration(migrationType: MigrationType) {
-  const oldDbConfig = getOldDbConfig();
-  const connections = await connectDatabases(oldDbConfig);
+  const connections = await connectDatabases();
 
   try {
     switch (migrationType) {

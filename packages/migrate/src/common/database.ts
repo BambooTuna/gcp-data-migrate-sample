@@ -12,10 +12,38 @@ export interface DatabaseConfig {
   user: string;
   password: string;
   database: string;
+  socketPath?: string;
 }
 
-export async function connectDatabases(oldDbConfig: DatabaseConfig): Promise<DatabaseConnections> {
-  const oldDb = await mysql.createConnection(oldDbConfig);
+function createConnectionOptions(url: string): mysql.ConnectionOptions | string {
+  try {
+    const config = parseOldDatabaseUrl(url);
+
+    if (config.socketPath) {
+      // socket接続の場合
+      return {
+        user: config.user,
+        password: config.password,
+        database: config.database,
+        socketPath: config.socketPath,
+      };
+    } else {
+      // TCP接続の場合は元のURL文字列をそのまま使用
+      return url;
+    }
+  } catch (error) {
+    // URLパースに失敗した場合は元のURL文字列をそのまま使用
+    return url;
+  }
+}
+
+export async function connectDatabases(): Promise<DatabaseConnections> {
+  if (!process.env.OLD_DATABASE_URL) {
+    throw new Error('OLD_DATABASE_URL環境変数が設定されていません');
+  }
+
+  const connectionOptions = createConnectionOptions(process.env.OLD_DATABASE_URL);
+  const oldDb = await mysql.createConnection(connectionOptions);
   const newDb = new PrismaClient();
 
   await newDb.$connect();
@@ -45,9 +73,26 @@ function parseOldDatabaseUrl(url: string): DatabaseConfig {
     const user = parsedUrl.username;
     const password = parsedUrl.password;
     const database = parsedUrl.pathname.slice(1);
+    const socketPath = parsedUrl.searchParams.get('socket');
 
-    if (!host || !user || !database) {
+    if (!user || !database) {
       throw new Error('接続文字列に必要な情報が不足しています');
+    }
+
+    // socket接続の場合はhostは不要
+    if (socketPath) {
+      return {
+        host: '', // socket接続ではhostは使用されない
+        port,
+        user,
+        password,
+        database,
+        socketPath,
+      };
+    }
+
+    if (!host) {
+      throw new Error('TCP接続ではhostが必要です');
     }
 
     return {
