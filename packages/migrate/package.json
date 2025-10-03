@@ -16,7 +16,10 @@
     "test:watch": "NODE_OPTIONS=--experimental-vm-modules jest --watch"
   },
   "dependencies": {
-    "dayjs": "^1.11.13"
+    "dayjs": "^1.11.13",
+    "mysql2": "^3.11.6",
+    "@prisma/client": "6.11.0",
+    "@bak/prisma": "workspace:*"
   },
   "devDependencies": {
     "@types/jest": "^29.5.14",

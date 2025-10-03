@@ -8,6 +8,7 @@ resource "google_project_service" "default" {
     "compute.googleapis.com",
     "sqladmin.googleapis.com",
     "secretmanager.googleapis.com",
+    "workflows.googleapis.com",
   ])
   project                    = var.project_id
   service                    = each.value

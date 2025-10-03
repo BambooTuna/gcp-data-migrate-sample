@@ -11,7 +11,7 @@ terraform {
     }
   }
   backend "gcs" {
-    bucket = "bak-pj-dev-terraform"
+    bucket = "webbing-474000-n6-terraform"
     prefix = "terraform/state"
   }
 }

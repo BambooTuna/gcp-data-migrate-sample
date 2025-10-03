@@ -1,6 +1,6 @@
 locals {
   region = "asia-northeast1"
-  app_secrets = [
+  secrets = [
     "db-password"
   ]
 }

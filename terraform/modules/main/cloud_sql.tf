@@ -57,7 +57,7 @@ resource "random_password" "this" {
 }
 
 resource "google_secret_manager_secret_version" "this" {
-  secret      = google_secret_manager_secret.app_secrets["db-password"].id
+  secret      = google_secret_manager_secret.secrets["db-password"].id
   secret_data = random_password.this.result
 }
 

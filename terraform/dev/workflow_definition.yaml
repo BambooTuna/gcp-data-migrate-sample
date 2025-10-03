@@ -1,0 +1,41 @@
+main:
+  params: [input]
+  steps:
+    - init:
+        assign:
+          - project_id: "${project_id}"
+          - region: "${region}"
+          - job_name: "${job_name}"
+          - migrate_type: $${default(input.migrate_type, "user")}
+    - log_start:
+        call: sys.log
+        args:
+          data: $${"Starting data migration: " + migrate_type}
+          severity: INFO
+    - run_migration_job:
+        call: googleapis.run.v1.namespaces.jobs.run
+        args:
+          name: $${"namespaces/" + project_id + "/jobs/" + job_name}
+          location: $${region}
+          body:
+            spec:
+              template:
+                spec:
+                  template:
+                    spec:
+                      serviceAccountName: $${job_name}
+                      containers:
+                        - env:
+                            - name: "MIGRATE_TYPE"
+                              value: $${migrate_type}
+        result: job_execution
+    - log_completion:
+        call: sys.log
+        args:
+          data: $${"Migration job completed: " + job_execution.metadata.name}
+          severity: INFO
+    - return_result:
+        return:
+          job_name: $${job_execution.metadata.name}
+          migrate_type: $${migrate_type}
+          status: "completed"
