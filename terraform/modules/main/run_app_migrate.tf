@@ -33,7 +33,11 @@ resource "google_cloud_run_v2_job" "migrate" {
         }
         env {
           name  = "DATABASE_URL"
-          value = "postgresql://${google_sql_user.this.name}:${google_sql_user.this.password}@localhost:5432/${google_sql_database.this.name}?sslmode=verify-full&host=/cloudsql/${google_sql_database_instance.this.connection_name}"
+          value = "mysql://${google_sql_user.this.name}:${google_sql_user.this.password}@localhost:3306/${google_sql_database.this.name}?socket=/cloudsql/${google_sql_database_instance.this.connection_name}"
+        }
+        env {
+          name  = "OLD_DATABASE_URL"
+          value = "mysql://${google_sql_user.this.name}:${google_sql_user.this.password}@localhost:3306/${google_sql_database.this.name}?socket=/cloudsql/${google_sql_database_instance.this.connection_name}"
         }
         env {
           name  = "GCLOUD_PROJECT_ID"

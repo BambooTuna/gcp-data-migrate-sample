@@ -9,10 +9,21 @@ resource "google_service_account" "workflow" {
   display_name = "${var.application_name}-workflow"
 }
 
-# WorkflowからCloud Run Jobを実行するための権限
-resource "google_project_iam_member" "workflow_run_invoker" {
+resource "google_project_iam_member" "workflow_run_admin" {
   project = var.project_id
-  role    = "roles/run.invoker"
+  role    = "roles/run.admin"
+  member  = "serviceAccount:${google_service_account.workflow.email}"
+}
+
+resource "google_project_iam_member" "workflow_workflows_invoker" {
+  project = var.project_id
+  role    = "roles/workflows.invoker"
+  member  = "serviceAccount:${google_service_account.workflow.email}"
+}
+
+resource "google_project_iam_member" "workflow_log_writer" {
+  project = var.project_id
+  role    = "roles/logging.admin"
   member  = "serviceAccount:${google_service_account.workflow.email}"
 }
 

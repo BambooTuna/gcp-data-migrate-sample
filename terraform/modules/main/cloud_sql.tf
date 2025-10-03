@@ -1,24 +1,12 @@
 resource "google_sql_database_instance" "this" {
   name                = var.application_name
   region              = local.region
-  database_version    = "POSTGRES_15"
+  database_version    = "MYSQL_8_0"
   deletion_protection = false
   settings {
     tier      = var.db_tier
     disk_type = "PD_HDD"
     disk_size = 10
-
-    # ベクター検索のパフォーマンス向上のためのメモリ設定
-    database_flags {
-      name  = "work_mem"
-      value = "8192" # 8MB in KB
-    }
-
-    # 大量のベクターデータを扱う場合の設定
-    database_flags {
-      name  = "maintenance_work_mem"
-      value = "32768" # 32MB in KB
-    }
 
     # コネクション数の設定（アプリケーションとバッチ処理の同時接続対応）
     database_flags {

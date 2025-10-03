@@ -2,6 +2,7 @@
   "name": "bak",
   "private": true,
   "scripts": {
+    "migrate:generate": "pnpm --filter @bak/prisma generate",
     "test:ci": "pnpm --parallel --filter '@bak/*' test:ci",
     "typecheck": "pnpm --parallel --filter '@bak/*' typecheck",
     "lint": "pnpm --parallel --filter '@bak/*' lint",
